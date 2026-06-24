@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Câncer de Próstata — Parte do João</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#14111A;
+    --surface:#1E1925;
+    --surface-2:#271F31;
+    --border:#382F45;
+    --border-soft:#2E2738;
+    --text:#ECE7F2;
+    --muted:#9D90AE;
+    --faint:#6E6380;
+    --eosin:#EC6A8C;       /* rosa H&E (citoplasma) — destaque principal */
+    --eosin-dim:#3A222C;
+    --hema:#9183EE;        /* roxo H&E (núcleo) — destaque secundário */
+    --hema-dim:#2A2542;
+    --amber:#E0B15E;       /* dica do professor */
+    --amber-dim:#332A1A;
+    --good:#5FB98C;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',-apple-system,system-ui,sans-serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:60px;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:0 18px}
+
+  /* ---------- Header ---------- */
+  header{
+    position:sticky;top:0;z-index:20;
+    background:linear-gradient(180deg,rgba(20,17,26,.98) 70%,rgba(20,17,26,0));
+    padding:22px 0 10px;
+    backdrop-filter:blur(8px);
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--eosin);margin-bottom:6px;
+  }
+  h1{
+    font-family:'Spectral',Georgia,serif;
+    font-weight:600;font-size:clamp(26px,7vw,38px);
+    line-height:1.08;letter-spacing:-.01em;
+  }
+  .sub{color:var(--muted);font-size:13.5px;margin-top:7px;line-height:1.45}
+  .sub b{color:var(--text);font-weight:600}
+
+  /* ---------- Tabs ---------- */
+  nav{display:flex;gap:6px;margin-top:16px;border-bottom:1px solid var(--border-soft)}
+  .tab{
+    flex:1;background:none;border:none;cursor:pointer;
+    color:var(--faint);font-family:'Inter';font-size:13.5px;font-weight:600;
+    padding:11px 4px 13px;position:relative;transition:color .18s;
+  }
+  .tab:hover{color:var(--muted)}
+  .tab.on{color:var(--text)}
+  .tab.on::after{
+    content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;
+    background:var(--eosin);border-radius:2px;
+  }
+  .tab:focus-visible{outline:2px solid var(--hema);outline-offset:-4px;border-radius:6px}
+
+  .view{display:none;padding-top:22px}
+  .view.on{display:block;animation:fade .35s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* ---------- Resumo cards ---------- */
+  .card{
+    background:var(--surface);
+    border:1px solid var(--border-soft);
+    border-radius:14px;padding:20px 20px 18px;margin-bottom:16px;
+    position:relative;overflow:hidden;
+  }
+  .card::before{
+    content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent,var(--hema));
+  }
+  .card-head{display:flex;align-items:baseline;gap:12px;margin-bottom:14px}
+  .num{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;
+    color:var(--accent,var(--hema));letter-spacing:.05em;flex:none;padding-top:3px;
+  }
+  .card h2{
+    font-family:'Spectral',serif;font-weight:600;font-size:21px;letter-spacing:-.01em;
+  }
+  .card h2 .tag{
+    display:block;font-family:'Inter';font-size:11.5px;font-weight:500;
+    color:var(--muted);letter-spacing:0;margin-top:2px;
+  }
+  ul{list-style:none}
+  li{
+    position:relative;padding-left:18px;margin:8px 0;font-size:14.5px;color:#DAD3E2;
+  }
+  li::before{
+    content:"";position:absolute;left:2px;top:10px;width:5px;height:5px;
+    border-radius:50%;background:var(--accent,var(--hema));opacity:.85;
+  }
+  li b{color:var(--text);font-weight:600}
+  .mono{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:.92em;color:var(--eosin)}
+
+  /* callouts */
+  .callout{
+    margin-top:14px;border-radius:10px;padding:12px 14px;font-size:13.5px;
+    background:var(--hema-dim);border:1px solid #3a3360;
+  }
+  .callout .lbl{
+    font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--hema);display:block;margin-bottom:5px;
+  }
+  .callout.prof{background:var(--amber-dim);border-color:#4a3d22}
+  .callout.prof .lbl{color:var(--amber)}
+  .callout b{color:var(--text)}
+
+  /* PSA ladder */
+  .ladder{margin:14px 0 4px;display:flex;flex-direction:column;gap:2px}
+  .rung{
+    display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:8px;
+    font-size:13.5px;border:1px solid var(--border-soft);
+  }
+  .rung .val{
+    font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:14px;
+    flex:none;width:84px;
+  }
+  .rung.r0{background:rgba(95,185,140,.08);border-color:rgba(95,185,140,.25)}
+  .rung.r0 .val{color:var(--good)}
+  .rung.r1{background:rgba(224,177,94,.07);border-color:rgba(224,177,94,.22)}
+  .rung.r1 .val{color:var(--amber)}
+  .rung.r2{background:rgba(236,106,140,.07);border-color:rgba(236,106,140,.22)}
+  .rung.r2 .val{color:var(--eosin)}
+  .rung.r3{background:rgba(236,106,140,.14);border-color:rgba(236,106,140,.4)}
+  .rung.r3 .val{color:var(--eosin)}
+
+  /* gleason mini */
+  .gl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 4px;
+      font-family:'IBM Plex Mono',monospace;font-size:14px}
+  .gl .chip{background:var(--surface-2);border:1px solid var(--border);border-radius:7px;
+            padding:7px 11px;color:var(--text)}
+  .gl .chip small{display:block;font-family:'Inter';font-size:10px;color:var(--muted);font-weight:500}
+  .gl .op{color:var(--faint)}
+  .gl .lo{color:var(--good)}
+  .gl .hi{color:var(--eosin)}
+
+  /* ---------- Flashcards ---------- */
+  .fc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+  .counter{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--muted)}
+  .counter b{color:var(--eosin)}
+  .shuffle{
+    background:var(--surface);border:1px solid var(--border);color:var(--muted);
+    font-family:'Inter';font-size:12.5px;font-weight:600;border-radius:8px;
+    padding:7px 13px;cursor:pointer;transition:.15s;
+  }
+  .shuffle:hover{border-color:var(--hema);color:var(--text)}
+  .shuffle:active{transform:scale(.96)}
+
+  .flash{perspective:1600px;margin-bottom:16px}
+  .flash-inner{
+    position:relative;width:100%;min-height:248px;cursor:pointer;
+    transform-style:preserve-3d;transition:transform .5s cubic-bezier(.4,.2,.2,1);
+  }
+  .flash.flipped .flash-inner{transform:rotateY(180deg)}
+  .face{
+    position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    border-radius:16px;border:1px solid var(--border);
+    padding:26px 24px;display:flex;flex-direction:column;justify-content:center;
+  }
+  .face .kicker{
+    font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.16em;
+    text-transform:uppercase;margin-bottom:14px;
+  }
+  .front{background:var(--surface)}
+  .front .kicker{color:var(--hema)}
+  .front .q{font-family:'Spectral',serif;font-size:21px;font-weight:500;line-height:1.32}
+  .back{background:linear-gradient(160deg,#241a23,#1d1828);transform:rotateY(180deg);border-color:#4a2f3a}
+  .back .kicker{color:var(--eosin)}
+  .back .a{font-size:16px;line-height:1.5;color:#F0E8EC}
+  .back .a b{color:#fff;font-weight:600}
+  .back .a .mono{color:var(--eosin)}
+  .hint{
+    text-align:center;font-size:12px;color:var(--faint);margin-top:14px;
+    font-family:'IBM Plex Mono',monospace;letter-spacing:.04em;
+  }
+  .flash-nav{display:flex;gap:10px;margin-top:18px}
+  .nav-btn{
+    flex:1;background:var(--surface);border:1px solid var(--border);color:var(--text);
+    font-family:'Inter';font-size:14px;font-weight:600;border-radius:10px;
+    padding:13px;cursor:pointer;transition:.15s;
+  }
+  .nav-btn:hover:not(:disabled){border-color:var(--eosin);background:var(--surface-2)}
+  .nav-btn:active:not(:disabled){transform:scale(.98)}
+  .nav-btn:disabled{opacity:.32;cursor:default}
+
+  /* ---------- Roteiro ---------- */
+  .intro-line{color:var(--muted);font-size:13.5px;margin-bottom:20px;line-height:1.5}
+  .speech{
+    background:var(--surface);border:1px solid var(--border-soft);border-radius:14px;
+    padding:6px 20px 18px;margin-bottom:16px;border-left:3px solid var(--accent,var(--hema));
+  }
+  .speech h3{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--accent,var(--hema));
+    padding:16px 0 4px;
+  }
+  .speech p{font-size:15px;line-height:1.65;color:#E0DAE8;margin-top:6px}
+  .speech p .mono{color:var(--eosin)}
+  .speech p b{color:#fff;font-weight:600}
+
+  footer{margin-top:30px;padding-top:18px;border-top:1px solid var(--border-soft);
+         color:var(--faint);font-size:12px;text-align:center;line-height:1.6}
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+  }
+  @media(max-width:480px){
+    .rung .val{width:72px;font-size:13px}
+    .card h2{font-size:19px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="eyebrow">Anatomopatologia · sua parte</div>
+    <h1>Câncer de Próstata</h1>
+    <p class="sub"><b>João — slides 9 a 12.</b> Da microscopia às metástases. Toque nas cartas pra testar de cabeça.</p>
+    <nav role="tablist">
+      <button class="tab on" data-view="resumo" role="tab">Resumo</button>
+      <button class="tab" data-view="flash" role="tab">Flashcards</button>
+      <button class="tab" data-view="roteiro" role="tab">Roteiro</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ================= RESUMO ================= -->
+  <section class="view on" id="resumo">
+
+    <div class="card" style="--accent:var(--hema)">
+      <div class="card-head">
+        <span class="num">09</span>
+        <h2>Microscopia<span class="tag">Anatomopatologia microscópica</span></h2>
+      </div>
+      <ul>
+        <li>Tipo mais comum: <b>adenocarcinoma acinar</b> — <span class="mono">90–95%</span> dos casos.</li>
+        <li><b>Camada de células basais AUSENTE</b> no câncer. Ela está <b>presente</b> em: glândula normal, HPB e lesões precursoras (PIN).</li>
+        <li>Características: glândulas <b>pequenas e infiltrativas</b>, perda da camada basal, <b>nucléolos evidentes</b>, atipias celulares.</li>
+      </ul>
+      <div class="callout prof">
+        <span class="lbl">Dica que impressiona o professor</span>
+        Na dúvida, faz <b>imuno-histoquímica com queratina de alto peso molecular</b>: ela cora as células basais. Se <b>não corar</b> → não tem camada basal → <b>é câncer</b>.
+      </div>
+      <div class="callout">
+        <span class="lbl">Como decorar</span>
+        O câncer "rompe" a barreira basal pra invadir. <b>Basal sumiu = invadiu.</b>
+      </div>
+    </div>
+
+    <div class="card" style="--accent:var(--eosin)">
+      <div class="card-head">
+        <span class="num">10</span>
+        <h2>Escore de Gleason<span class="tag">Graduação / agressividade</span></h2>
+      </div>
+      <ul>
+        <li>É a soma do <b>padrão primário</b> (o que mais aparece) <b>+ padrão secundário</b> (o segundo que mais aparece).</li>
+        <li>Avalia a <b>arquitetura glandular</b> e a agressividade do tumor.</li>
+      </ul>
+      <div class="gl">
+        <span class="chip lo">3 + 3<small>baixo grau</small></span>
+        <span class="op">→</span>
+        <span class="chip hi">4 + 5<small>alto grau</small></span>
+      </div>
+      <div class="callout">
+        <span class="lbl">Frase de ouro</span>
+        <b>Quanto maior o Gleason, pior o prognóstico.</b>
+      </div>
+    </div>
+
+    <div class="card" style="--accent:var(--hema)">
+      <div class="card-head">
+        <span class="num">11</span>
+        <h2>Diagnóstico<span class="tag">PSA · toque retal · biópsia</span></h2>
+      </div>
+      <ul>
+        <li><b>PSA</b> — principal marcador. Valor normal: <span class="mono">0,4 a 4,0 ng/mL</span>.</li>
+      </ul>
+      <div class="ladder">
+        <div class="rung r0"><span class="val">0,4–4,0</span><span>Faixa normal</span></div>
+        <div class="rung r1"><span class="val">&gt; 4,0</span><span>Suspeito de neoplasia</span></div>
+        <div class="rung r2"><span class="val">&gt; 10</span><span>Provável doença <b>extraprostática</b></span></div>
+        <div class="rung r3"><span class="val">&gt; 20</span><span>Forte indício de <b>metástase</b></span></div>
+      </div>
+      <ul>
+        <li><b>PSA não é específico:</b> sobe também em HPB, prostatite, ITU, retenção urinária, atividade sexual/esportiva → leva a <b>biópsias desnecessárias</b>.</li>
+        <li>Confirmação: <b>biópsia prostática</b> → anatomopatológico → imuno-histoquímica. (Toque retal = avaliação clínica.)</li>
+      </ul>
+      <div class="callout">
+        <span class="lbl">Como decorar os números</span>
+        <b>4 · 10 · 20.</b> Passou de 4, desconfia. De 10, saiu da próstata. De 20, já espalhou.
+      </div>
+    </div>
+
+    <div class="card" style="--accent:var(--eosin)">
+      <div class="card-head">
+        <span class="num">12</span>
+        <h2>TNM e Metástases<span class="tag">Estadiamento</span></h2>
+      </div>
+      <ul>
+        <li><b>Sistema TNM:</b> <b>T</b> = tamanho do tumor · <b>N</b> = linfonodos · <b>M</b> = metástases.</li>
+        <li>Metástases <b>linfáticas</b> (mais frequentes): <b>obturador, ilíaca externa e interna</b>. Também: ilíacos comuns, pré-sacrais, periaórticos.</li>
+        <li>Metástases <b>à distância</b>: <b>esqueleto axial</b> (coluna lombar é a mais comum), tipicamente <b>osteoblásticas</b>.</li>
+      </ul>
+      <div class="callout">
+        <span class="lbl">Como decorar</span>
+        TNM = <b>T</b>umor, li<b>N</b>fonodo, <b>M</b>etástase. Osso: próstata <b>constrói</b> osso → <b>osteoBLÁSTICA</b> (blast = constrói).
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ================= FLASHCARDS ================= -->
+  <section class="view" id="flash">
+    <div class="fc-top">
+      <span class="counter"><b id="fcCur">1</b> de <span id="fcTot">16</span></span>
+      <button class="shuffle" id="fcShuffle">↻ Embaralhar</button>
+    </div>
+
+    <div class="flash" id="flashCard">
+      <div class="flash-inner">
+        <div class="face front">
+          <span class="kicker" id="fcKicker">Pergunta</span>
+          <div class="q" id="fcQ"></div>
+        </div>
+        <div class="face back">
+          <span class="kicker">Resposta</span>
+          <div class="a" id="fcA"></div>
+        </div>
+      </div>
+    </div>
+    <p class="hint">toque na carta pra virar · ← → pra navegar</p>
+
+    <div class="flash-nav">
+      <button class="nav-btn" id="fcPrev">← Anterior</button>
+      <button class="nav-btn" id="fcNext">Próxima →</button>
+    </div>
+  </section>
+
+  <!-- ================= ROTEIRO ================= -->
+  <section class="view" id="roteiro">
+    <p class="intro-line">Pra falar em voz alta e treinar a fluência. É só ler — já está na ordem dos slides.</p>
+
+    <div class="speech" style="--accent:var(--hema)">
+      <h3>09 · Microscopia</h3>
+      <p>Microscopicamente, o tipo mais comum é o <b>adenocarcinoma acinar</b>, que representa de <span class="mono">90 a 95%</span> dos casos. O achado mais importante é a <b>ausência da camada de células basais</b> — diferente da glândula normal, da hiperplasia benigna e até das lesões precursoras, onde essa camada está presente. Por isso, quando o diagnóstico está em dúvida, usamos a imuno-histoquímica com <b>queratina de alto peso molecular</b>, que cora justamente as células basais: se não houver coloração, é porque não há camada basal, o que confirma o câncer. As principais características são glândulas pequenas e infiltrativas, perda da camada basal, nucléolos evidentes e atipias celulares.</p>
+    </div>
+
+    <div class="speech" style="--accent:var(--eosin)">
+      <h3>10 · Gleason</h3>
+      <p>A graduação é feita pelo <b>escore de Gleason</b>, que soma o padrão primário, o mais frequente, com o padrão secundário. Por exemplo, <span class="mono">3+3</span> é considerado baixo grau, enquanto <span class="mono">4+5</span> é alto grau. A regra é simples: <b>quanto maior o Gleason, pior o prognóstico</b>.</p>
+    </div>
+
+    <div class="speech" style="--accent:var(--hema)">
+      <h3>11 · Diagnóstico</h3>
+      <p>No diagnóstico, o <b>PSA</b> é o principal marcador. Os valores normais ficam entre <span class="mono">0,4 e 4 ng/mL</span>. Acima de 4 já é suspeito; acima de 10 sugere doença extraprostática; e acima de 20 é forte indício de metástase. Mas é importante lembrar que o <b>PSA não é específico</b> — ele também se eleva na hiperplasia benigna, na prostatite, em infecções e até após atividade física ou sexual, o que pode levar a biópsias desnecessárias. A confirmação diagnóstica é sempre pela <b>biópsia prostática</b>, com exame anatomopatológico e imuno-histoquímica.</p>
+    </div>
+
+    <div class="speech" style="--accent:var(--eosin)">
+      <h3>12 · TNM e Metástases</h3>
+      <p>O estadiamento usa o <b>sistema TNM</b>: T para o tamanho do tumor, N para o acometimento dos linfonodos e M para metástases. As metástases <b>linfáticas</b> aparecem mais nas cadeias do <b>obturador e ilíaca externa e interna</b>. Já as metástases à distância atingem principalmente o <b>esqueleto axial</b>, sobretudo a coluna lombar, e são tipicamente <b>osteoblásticas</b>.</p>
+    </div>
+
+    <footer>
+      Material baseado no roteiro do grupo · Referências: Campbell-Walsh Urologia · Smith &amp; Tanagho, Urologia Geral
+    </footer>
+  </section>
+
+</main>
+
+<script>
+  // ---------- Tabs ----------
+  const tabs = document.querySelectorAll('.tab');
+  const views = document.querySelectorAll('.view');
+  tabs.forEach(t=>{
+    t.addEventListener('click',()=>{
+      tabs.forEach(x=>x.classList.remove('on'));
+      views.forEach(v=>v.classList.remove('on'));
+      t.classList.add('on');
+      document.getElementById(t.dataset.view).classList.add('on');
+      window.scrollTo({top:0,behavior:'smooth'});
+    });
+  });
+
+  // ---------- Flashcards ----------
+  const cards = [
+    {k:"Microscopia", q:"Qual o tipo histológico mais comum de câncer de próstata?", a:"<b>Adenocarcinoma acinar</b> — <span class='mono'>90 a 95%</span> dos casos."},
+    {k:"Microscopia", q:"O que acontece com a camada de células basais no câncer?", a:"Está <b>AUSENTE</b>. Permanece presente na glândula normal, na HPB e nas lesões precursoras (PIN)."},
+    {k:"Microscopia", q:"Qual marcador imuno-histoquímico ajuda no diagnóstico — e o que ele cora?", a:"<b>Queratina de alto peso molecular</b>, que cora as <b>células basais</b>. Ausência de coloração = câncer."},
+    {k:"Microscopia", q:"Cite 4 características microscópicas do câncer de próstata.", a:"Glândulas <b>pequenas e infiltrativas</b>, perda da camada basal, <b>nucléolos evidentes</b> e atipias celulares."},
+    {k:"Gleason", q:"Como é formado o escore de Gleason?", a:"<b>Padrão primário</b> (mais frequente) <b>+ padrão secundário</b> (segundo mais frequente)."},
+    {k:"Gleason", q:"3+3 representa qual grau? E 4+5?", a:"<span class='mono'>3+3</span> = <b>baixo grau</b> · <span class='mono'>4+5</span> = <b>alto grau</b>."},
+    {k:"Gleason", q:"Qual a relação entre o Gleason e o prognóstico?", a:"<b>Quanto maior o Gleason, pior o prognóstico.</b>"},
+    {k:"Diagnóstico", q:"Quais os valores normais de PSA?", a:"<span class='mono'>0,4 a 4,0 ng/mL</span>."},
+    {k:"Diagnóstico", q:"PSA acima de qual valor é suspeito de neoplasia?", a:"Acima de <span class='mono'>4,0 ng/mL</span>."},
+    {k:"Diagnóstico", q:"O que sugere um PSA maior que 10?", a:"<b>Provável doença extraprostática.</b>"},
+    {k:"Diagnóstico", q:"O que indica um PSA maior que 20?", a:"<b>Forte indício de doença metastática.</b>"},
+    {k:"Diagnóstico", q:"Por que o PSA não é específico?", a:"Também se eleva em <b>HPB, prostatite, ITU, retenção urinária e atividade sexual/esportiva</b> → biópsias desnecessárias."},
+    {k:"Diagnóstico", q:"Como se confirma o diagnóstico de câncer de próstata?", a:"<b>Biópsia prostática</b> → exame anatomopatológico → imuno-histoquímica."},
+    {k:"TNM / Metástases", q:"O que significam T, N e M no estadiamento?", a:"<b>T</b> = tamanho do tumor · <b>N</b> = linfonodos · <b>M</b> = metástases."},
+    {k:"TNM / Metástases", q:"Onde ocorrem com mais frequência as metástases linfáticas?", a:"<b>Obturador, ilíaca externa e interna.</b>"},
+    {k:"TNM / Metástases", q:"Qual o local mais comum de metástase à distância — e o tipo de lesão?", a:"<b>Esqueleto axial</b> (coluna lombar), lesões <b>osteoblásticas</b>."}
+  ];
+
+  let order = cards.map((_,i)=>i);
+  let pos = 0;
+  const flash = document.getElementById('flashCard');
+  const fcQ = document.getElementById('fcQ');
+  const fcA = document.getElementById('fcA');
+  const fcKicker = document.getElementById('fcKicker');
+  const fcCur = document.getElementById('fcCur');
+  const fcPrev = document.getElementById('fcPrev');
+  const fcNext = document.getElementById('fcNext');
+  document.getElementById('fcTot').textContent = cards.length;
+
+  function render(){
+    const c = cards[order[pos]];
+    flash.classList.remove('flipped');
+    fcQ.innerHTML = c.q;
+    fcA.innerHTML = c.a;
+    fcKicker.textContent = c.k;
+    fcCur.textContent = pos+1;
+    fcPrev.disabled = pos===0;
+    fcNext.disabled = pos===cards.length-1;
+  }
+  flash.addEventListener('click',()=>flash.classList.toggle('flipped'));
+  fcNext.addEventListener('click',()=>{ if(pos<cards.length-1){pos++;render();} });
+  fcPrev.addEventListener('click',()=>{ if(pos>0){pos--;render();} });
+  document.getElementById('fcShuffle').addEventListener('click',()=>{
+    for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+    pos=0;render();
+  });
+
+  // keyboard
+  document.addEventListener('keydown',e=>{
+    if(!document.getElementById('flash').classList.contains('on'))return;
+    if(e.key==='ArrowRight'&&pos<cards.length-1){pos++;render();}
+    if(e.key==='ArrowLeft'&&pos>0){pos--;render();}
+    if(e.key===' '||e.key==='Enter'){e.preventDefault();flash.classList.toggle('flipped');}
+  });
+
+  render();
+</script>
+</body>
+</html>
